@@ -5,28 +5,51 @@
 
 Cross-platform Bash reference & ShellCheck-tested scripts for Linux and macOS — safe scripting patterns, portability fixes, text pipelines, and real-world DevOps utilities.
 
-
-# Bash & Shell Handbook
-
-A practical, copy-paste-ready reference for Unix/Linux/macOS command-line workflows and Bash scripting — covering daily commands, text pipelines, networking, safe scripting habits, and debugging.
-
 > **Compatibility note:** Examples work across Linux and macOS. macOS ships `/bin/bash` **3.2.57** by default (while using Zsh as the interactive login shell), so every scripting snippet below avoids Bash 4+-only syntax unless explicitly noted.
 
 ## Contents
 
-1. [Navigation & Command Discovery](#1-navigation--command-discovery)
-2. [Files, Archives & Permissions](#2-files-archives--permissions)
-3. [Text Processing & Pipelines](#3-text-processing--pipelines)
-4. [Processes, Jobs & System Info](#4-processes-jobs--system-info)
-5. [Networking & Remote Access](#5-networking--remote-access)
-6. [Bash Scripting Fundamentals](#6-bash-scripting-fundamentals)
-7. [Daily Terminal Shortcuts & Config](#7-daily-terminal-shortcuts--config)
-8. [Debugging & Linting](#8-debugging--linting)
-9. [Contributing & License](#9-contributing--license)
+1. [Repository Structure & Scripts](#1-repository-structure--scripts)
+2. [Navigation & Command Discovery](#2-navigation--command-discovery)
+3. [Files, Archives & Permissions](#3-files-archives--permissions)
+4. [Text Processing & Pipelines](#4-text-processing--pipelines)
+5. [Processes, Jobs & System Info](#5-processes-jobs--system-info)
+6. [Networking & Remote Access](#6-networking--remote-access)
+7. [Bash Scripting Fundamentals](#7-bash-scripting-fundamentals)
+8. [Daily Terminal Shortcuts & Config](#8-daily-terminal-shortcuts--config)
+9. [Debugging & Linting](#9-debugging--linting)
+10. [Contributing & License](#10-contributing--license)
 
 ---
 
-## 1. Navigation & Command Discovery
+## 1. Repository Structure & Scripts
+
+```text
+bash-playbook/
+├── .github/workflows/shellcheck.yml   # Automated CI linting on every push
+├── scripts/                           # Runnable, ShellCheck-tested utilities
+│   ├── strict-template.sh             # Safe starter template (logging + trap)
+│   ├── sys-snapshot.sh                # OS, uptime, disk & top process summary
+│   ├── log-summary.sh                 # Quick ERROR/WARN counts from log files
+│   ├── backup-dir.sh                  # Date-stamped .tar.gz archive creator
+│   └── port-check.sh                  # Remote host/port reachability check
+├── GOTCHAS.md                         # Linux vs macOS & legacy Bash traps
+├── README.md                          # Complete CLI & scripting reference
+├── CONTRIBUTING.md                    # Contribution guidelines
+└── LICENSE                            # CC BY 4.0
+```
+
+| Script | Purpose | Usage |
+| :--- | :--- | :--- |
+| `scripts/strict-template.sh` | Boilerplate for new scripts with `set -euo pipefail` and cleanup traps | `cp scripts/strict-template.sh my-script.sh` |
+| `scripts/sys-snapshot.sh` | Print a quick terminal snapshot of system health | `./scripts/sys-snapshot.sh` |
+| `scripts/log-summary.sh` | Count and surface `ERROR`/`WARN` lines from a log file | `./scripts/log-summary.sh app.log` |
+| `scripts/backup-dir.sh` | Create a timestamped `.tar.gz` backup of a directory | `./scripts/backup-dir.sh ./project` |
+| `scripts/port-check.sh` | Check whether a remote host and TCP port are reachable | `./scripts/port-check.sh example.com 443` |
+
+---
+
+## 2. Navigation & Command Discovery
 
 | Command | Purpose | Example |
 | :--- | :--- | :--- |
@@ -45,7 +68,7 @@ A practical, copy-paste-ready reference for Unix/Linux/macOS command-line workfl
 
 ---
 
-## 2. Files, Archives & Permissions
+## 3. Files, Archives & Permissions
 
 ### Viewing & Editing Files
 
@@ -101,14 +124,14 @@ tar -czf backup.tar.gz project/  # Create a gzipped archive
 tar -xzf backup.tar.gz           # Extract a gzipped archive
 gzip app.log                     # Compress in place -> app.log.gz
 gunzip app.log.gz                # Decompress in place
-gunzip -c app.log.gz | head -n 5 # Read compressed output without extracting (works on Linux & macOS)
+gunzip -c app.log.gz | head -n 5 # Read compressed output without extracting (Linux & macOS)
 ```
 
 > **Linux vs macOS:** On Linux, `zcat file.gz` prints a gzipped file directly. On macOS, `zcat` expects `.Z` extensions unless you use `gzcat file.gz` or the portable `gunzip -c file.gz`.
 
 ---
 
-## 3. Text Processing & Pipelines
+## 4. Text Processing & Pipelines
 
 ### Output
 
@@ -180,7 +203,7 @@ find ./logs -name "*.tmp" -print0 | xargs -0 rm -f
 
 ---
 
-## 4. Processes, Jobs & System Info
+## 5. Processes, Jobs & System Info
 
 ```bash
 ps aux                       # Snapshot of running processes
@@ -215,7 +238,7 @@ history | grep ssh           # Search past commands
 
 ---
 
-## 5. Networking & Remote Access
+## 6. Networking & Remote Access
 
 ```bash
 ssh deploy@server.example.com                # Open remote shell
@@ -225,9 +248,9 @@ scp local.tar.gz deploy@server:/var/www/     # Upload local file to remote
 scp -P 2222 deploy@server:/etc/app.conf .    # Download remote file on custom port
 scp -r deploy@server:/var/log/app ./logs     # Copy directory recursively
 
-curl -fsSL [https://example.com](https://example.com)               # Fetch URL (fail on HTTP errors, follow redirects)
-curl -I [https://example.com](https://example.com)                  # Fetch response headers only
-wget [https://example.com/archive.tar.gz](https://example.com/archive.tar.gz)      # Download a file
+curl -fsSL https://example.com               # Fetch URL (fail on HTTP errors, follow redirects)
+curl -I https://example.com                  # Fetch response headers only
+wget https://example.com/archive.tar.gz      # Download a file
 
 ping -c 4 example.com                        # Send 4 ICMP echo requests
 dig example.com +short                       # Quick DNS lookup
@@ -236,7 +259,7 @@ whois example.com                            # Domain registration details
 
 ---
 
-## 6. Bash Scripting Fundamentals
+## 7. Bash Scripting Fundamentals
 
 ### Script Header (Strict Mode)
 
@@ -272,19 +295,19 @@ echo "${#services[@]}"      # 3 (element count)
 ### Parameter Expansion
 
 ```bash
-echo "${ROLE:-viewer}"        # Use "viewer" if ROLE is unset or empty
-echo "${ROLE:=viewer}"        # Assign "viewer" to ROLE if unset or empty, then return it
-echo "${DEBUG:+enabled}"      # Return "enabled" only if DEBUG is set and non-empty
+echo "${ROLE:-viewer}"          # Use "viewer" if ROLE is unset or empty
+echo "${ROLE:=viewer}"          # Assign "viewer" to ROLE if unset or empty, then return it
+echo "${DEBUG:+enabled}"        # Return "enabled" only if DEBUG is set and non-empty
 : "${API_KEY:?API_KEY missing}" # Abort with error message if unset or empty
 
 path="/var/log/nginx/access.log"
-echo "${#path}"               # String length in characters
-echo "${path#*/}"             # Strip shortest match from start -> var/log/nginx/access.log
-echo "${path##*/}"            # Strip longest match from start  -> access.log
-echo "${path%.*}"             # Strip shortest match from end   -> /var/log/nginx/access
-echo "${path%%.*}"            # Strip longest match from end    -> /var/log/nginx/access
-echo "${path/log/logs}"       # Replace first match
-echo "${path//\//-}"          # Replace all matches
+echo "${#path}"                 # String length in characters
+echo "${path#*/}"               # Strip shortest match from start -> var/log/nginx/access.log
+echo "${path##*/}"              # Strip longest match from start  -> access.log
+echo "${path%.*}"               # Strip shortest match from end   -> /var/log/nginx/access
+echo "${path%%.*}"              # Strip longest match from end    -> /var/log/nginx/access
+echo "${path/log/logs}"         # Replace first match
+echo "${path//\//-}"            # Replace all matches
 ```
 
 ### Functions
@@ -376,7 +399,7 @@ done < notes.txt
 
 ---
 
-## 7. Daily Terminal Shortcuts & Config
+## 8. Daily Terminal Shortcuts & Config
 
 Add persistent settings to `~/.bashrc` (Bash on Linux), `~/.bash_profile` (Bash login shell), or `~/.zshrc` (Zsh on macOS), then reload with `source ~/.bashrc` (or `source ~/.zshrc`).
 
@@ -421,7 +444,7 @@ fi
 
 ---
 
-## 8. Debugging & Linting
+## 9. Debugging & Linting
 
 ```bash
 bash -n script.sh     # Syntax check only (does not execute)
@@ -437,7 +460,7 @@ shellcheck script.sh
 
 ---
 
-## 9. Contributing & License
+## 10. Contributing & License
 
 Pull requests and issue reports for improvements, portability fixes, or clearer examples are welcome.
 

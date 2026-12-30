@@ -1,3 +1,11 @@
+# bash-playbook
+
+[![ShellCheck](https://github.com/yashwantsingh4115/bash-playbook/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/yashwantsingh4115/bash-playbook/actions/workflows/shellcheck.yml)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+
+Cross-platform Bash reference & ShellCheck-tested scripts for Linux and macOS — safe scripting patterns, portability fixes, text pipelines, and real-world DevOps utilities.
+
+
 # Bash & Shell Handbook
 
 A practical, copy-paste-ready reference for Unix/Linux/macOS command-line workflows and Bash scripting — covering daily commands, text pipelines, networking, safe scripting habits, and debugging.
